@@ -5,7 +5,6 @@ import tkinter as tk
 from tkinter import ttk
 import asyncio
 
-# جلب قائمة الـ interfaces من tshark
 def get_interfaces():
     result = subprocess.run(["tshark", "-D"], capture_output=True, text=True)
     lines = result.stdout.strip().split("\n")
@@ -13,11 +12,10 @@ def get_interfaces():
     for line in lines:
         if line.strip():
             idx, name = line.split(" ", 1)
-            idx = idx.replace(".", "").strip()  # شيل النقطة
+            idx = idx.replace(".", "").strip()  
             interfaces.append(f"{idx}: {name.strip()}")
     return interfaces
 
-# وظيفة التقاط الباكيتات
 def capture_packets(interface_index, bpf_filter=None):
     try:
         asyncio.set_event_loop(asyncio.new_event_loop())
@@ -39,7 +37,6 @@ def capture_packets(interface_index, bpf_filter=None):
     except Exception as e:
         output_text.insert(tk.END, f"[Capture Error] {e}\n")
 
-# بدء الالتقاط
 def start_capture():
     try:
         interface_index = interface_combo.get().split(":")[0].strip()
@@ -50,20 +47,19 @@ def start_capture():
     except Exception as e:
         output_text.insert(tk.END, f"[Start Error] {e}\n")
 
-# واجهة المستخدم
 root = tk.Tk()
 root.title("Packet Sniffer")
 
-tk.Label(root, text="اختر Interface:").pack()
+tk.Label(root, text="Select Interface:").pack()
 interfaces = get_interfaces()
 interface_combo = ttk.Combobox(root, values=interfaces, width=60)
 interface_combo.pack()
 
-tk.Label(root, text="BPF Filter (اختياري):").pack()
+tk.Label(root, text="BPF Filter (optional):").pack()
 filter_entry = tk.Entry(root, width=60)
 filter_entry.pack()
 
-start_btn = tk.Button(root, text="ابدأ الالتقاط", command=start_capture)
+start_btn = tk.Button(root, text="Start Capture", command=start_capture)
 start_btn.pack()
 
 output_text = tk.Text(root, height=20, width=100)
